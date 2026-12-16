@@ -208,8 +208,9 @@ def get_teacher_assignments(teacher_name):
         SELECT a.*, COUNT(s.id) as submission_count,
         SUM(CASE WHEN (s.teacher_approved=0 OR s.teacher_approved IS NULL) AND s.ai_marks IS NOT NULL THEN 1 ELSE 0 END) as pending_review
         FROM assignments a LEFT JOIN submissions s ON a.assignment_id=s.assignment_id
-        WHERE a.teacher_name=? GROUP BY a.assignment_id ORDER BY a.created_at DESC
-    """,(teacher_name,)).fetchall()
+        WHERE (a.teacher_id=? OR (a.teacher_id IS NULL AND a.teacher_name=?))
+        GROUP BY a.assignment_id ORDER BY a.created_at DESC
+    """,(request.user_id,teacher_name)).fetchall()
     result = []
     for a in rows:
         d = dict(a)
@@ -223,6 +224,8 @@ def get_results(assignment_id):
     db   = _get_db()
     a    = db.execute("SELECT * FROM assignments WHERE assignment_id=?",(assignment_id,)).fetchone()
     if not a: return jsonify({"error":"Not found"}), 404
+    if request.user_role != "admin" and a["teacher_id"] not in (None, request.user_id):
+        return jsonify({"error":"You do not have access to this assignment"}), 403
     subs = db.execute("SELECT * FROM submissions WHERE assignment_id=? ORDER BY submitted_at DESC",(assignment_id,)).fetchall()
     real_max = dict(a).get("max_marks",100)
     result = []
@@ -243,6 +246,10 @@ def get_single_submission(submission_id):
         FROM submissions s JOIN assignments a ON s.assignment_id=a.assignment_id
         WHERE s.submission_id=?""",(submission_id,)).fetchone()
     if not row: return jsonify({"error":"Not found"}), 404
+    if request.user_role != "admin":
+        owner = db.execute("SELECT teacher_id FROM assignments WHERE assignment_id=?", (row["assignment_id"],)).fetchone()
+        if owner and owner["teacher_id"] not in (None, request.user_id):
+            return jsonify({"error":"You do not have access to this submission"}), 403
     d = dict(row)
     try: d["ai_breakdown"] = json.loads(d["ai_breakdown"]) if d.get("ai_breakdown") else []
     except Exception: d["ai_breakdown"] = []
@@ -258,6 +265,9 @@ def teacher_review(submission_id):
     db     = _get_db()
     sub    = db.execute("SELECT * FROM submissions WHERE submission_id=?",(submission_id,)).fetchone()
     if not sub: return jsonify({"error":"Not found"}), 404
+    assignment = db.execute("SELECT teacher_id FROM assignments WHERE assignment_id=?", (sub["assignment_id"],)).fetchone()
+    if request.user_role != "admin" and assignment and assignment["teacher_id"] not in (None, request.user_id):
+        return jsonify({"error":"You do not have access to this submission"}), 403
     sub = dict(sub)
     now = datetime.now().isoformat()
     if action == "approve":
@@ -279,6 +289,8 @@ def download_excel(assignment_id):
     db   = _get_db()
     a    = db.execute("SELECT * FROM assignments WHERE assignment_id=?",(assignment_id,)).fetchone()
     if not a: return jsonify({"error":"Not found"}), 404
+    if request.user_role != "admin" and a["teacher_id"] not in (None, request.user_id):
+        return jsonify({"error":"You do not have access to this assignment"}), 403
     subs = db.execute("SELECT * FROM submissions WHERE assignment_id=?",(assignment_id,)).fetchall()
     rows = []
     for s in subs:
@@ -295,6 +307,11 @@ def view_pdf(submission_id):
     db  = _get_db()
     sub = db.execute("SELECT filename FROM submissions WHERE submission_id=?",(submission_id,)).fetchone()
     if not sub: return jsonify({"error":"Not found"}), 404
+    owner = db.execute("""SELECT a.teacher_id FROM submissions s
+        JOIN assignments a ON a.assignment_id=s.assignment_id
+        WHERE s.submission_id=?""", (submission_id,)).fetchone()
+    if request.user_role != "admin" and owner and owner["teacher_id"] not in (None, request.user_id):
+        return jsonify({"error":"You do not have access to this submission"}), 403
     return send_from_directory(UPLOAD_FOLDER, sub["filename"])
 
 @app.route("/api/teacher/generate-rubric", methods=["POST"])

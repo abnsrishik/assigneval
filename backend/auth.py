@@ -2,7 +2,16 @@
 auth.py — Authentication helpers for AssignEval
 Handles: password hashing, JWT tokens, route protection
 """
-import bcrypt, jwt, os
+import base64, hashlib, hmac, json, os, secrets, time
+try:
+    import bcrypt
+except ImportError:  # Allows local/dev installs on Python versions without a bcrypt wheel.
+    bcrypt = None
+try:
+    import jwt
+except ImportError:  # PyJWT remains the preferred production dependency.
+    jwt = None
+_HAS_PYJWT = jwt is not None
 from datetime import datetime, timedelta
 from functools import wraps
 from flask import request, jsonify
@@ -23,11 +32,19 @@ if SECRET_KEY == _DEFAULT_SECRET:
 
 # ── Password helpers ──────────────────────────────────────────────────────────
 def hash_password(plain: str) -> str:
-    return bcrypt.hashpw(plain.encode(), bcrypt.gensalt(rounds=10)).decode()
+    if bcrypt:
+        return bcrypt.hashpw(plain.encode(), bcrypt.gensalt(rounds=10)).decode()
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", plain.encode(), salt, 260000)
+    return "pbkdf2_sha256$260000$%s$%s" % (base64.urlsafe_b64encode(salt).decode(), base64.urlsafe_b64encode(digest).decode())
 
 def check_password(plain: str, hashed: str) -> bool:
     try:
-        return bcrypt.checkpw(plain.encode(), hashed.encode())
+        if hashed.startswith("pbkdf2_sha256$"):
+            _, rounds, salt, expected = hashed.split("$", 3)
+            actual = hashlib.pbkdf2_hmac("sha256", plain.encode(), base64.urlsafe_b64decode(salt), int(rounds))
+            return hmac.compare_digest(base64.urlsafe_b64encode(actual).decode(), expected)
+        return bool(bcrypt and bcrypt.checkpw(plain.encode(), hashed.encode()))
     except Exception:
         return False
 
@@ -39,12 +56,42 @@ def create_token(user_id: int, username: str, role: str, institution: str = "") 
         "username":   username,
         "role":       role,
         "institution": institution,
-        "exp":        datetime.utcnow() + timedelta(days=TOKEN_EXPIRY_DAYS)
+        "exp":        int((datetime.utcnow() + timedelta(days=TOKEN_EXPIRY_DAYS)).timestamp())
     }
-    return jwt.encode(payload, SECRET_KEY, algorithm="HS256")
+    if _HAS_PYJWT:
+        return jwt.encode(payload, SECRET_KEY, algorithm="HS256")
+    body = base64.urlsafe_b64encode(json.dumps(payload, default=str, separators=(",", ":")).encode()).decode().rstrip("=")
+    signature = hmac.new(SECRET_KEY.encode(), body.encode(), hashlib.sha256).hexdigest()
+    return body + "." + signature
 
 def decode_token(token: str) -> dict:
-    return jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
+    if _HAS_PYJWT:
+        return jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
+    try:
+        body, signature = token.rsplit(".", 1)
+        expected = hmac.new(SECRET_KEY.encode(), body.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(signature, expected):
+            raise ValueError("invalid signature")
+        payload = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+        if payload.get("exp", 0) < time.time():
+            raise TimeoutError("expired")
+        return payload
+    except TimeoutError:
+        raise ExpiredSignatureError()
+    except Exception as exc:
+        raise InvalidTokenError() from exc
+
+class ExpiredSignatureError(Exception):
+    pass
+
+class InvalidTokenError(Exception):
+    pass
+
+if jwt is None:
+    class _JwtCompat:
+        ExpiredSignatureError = ExpiredSignatureError
+        InvalidTokenError = InvalidTokenError
+    jwt = _JwtCompat()
 
 
 # ── Route decorators ──────────────────────────────────────────────────────────

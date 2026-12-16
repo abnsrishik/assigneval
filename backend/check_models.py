@@ -18,7 +18,7 @@ text_models = []
 for m in sorted(models.data, key=lambda x: x.id):
     print(f"  {m.id}")
     mid = m.id.lower()
-    if any(x in mid for x in ["vision", "scout", "maverick", "llava", "llama-4"]):
+    if any(x in mid for x in ["vision", "scout", "maverick", "llava", "qwen3.8"]):
         vision_models.append(m.id)
     elif any(x in mid for x in ["llama", "gemma", "mixtral"]):
         text_models.append(m.id)

@@ -29,13 +29,13 @@ echo "✅ Packages installed"
 
 # ── Step 3: Check API key ─────────────────────────────────────
 echo ""
-if [ -z "$ANTHROPIC_API_KEY" ]; then
-    echo "⚠️  ANTHROPIC_API_KEY is not set."
-    echo "   The app will run in DEMO MODE (no real AI evaluation)."
-    echo "   To enable AI: export ANTHROPIC_API_KEY='your-key-here'"
-    echo "   Get your key from: https://console.anthropic.com"
+if [ -z "$GROQ_API_KEY" ]; then
+    echo "⚠️  GROQ_API_KEY is not set."
+    echo "   The app will run, but AI evaluation will need a Groq key."
+    echo "   To enable AI: export GROQ_API_KEY='gsk_...'"
+    echo "   Get your key from: https://console.groq.com"
 else
-    echo "✅ ANTHROPIC_API_KEY found"
+    echo "✅ GROQ_API_KEY found"
 fi
 
 # ── Step 4: Initialize database ──────────────────────────────

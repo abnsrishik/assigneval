@@ -8,20 +8,19 @@ The fix is to ALWAYS try OCR first when text is short, regardless of stype.
 import json, os, re, base64, fitz
 from groq import Groq
 
-# ── PASTE YOUR KEY HERE ───────────────────────────────────────────────────────
+
+# Configure GROQ_API_KEY in the environment; never commit API keys.
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 # ─────────────────────────────────────────────────────────────────────────────
 
-TEXT_MODEL   = "llama-3.3-70b-versatile"
+# Groq's current production models (December 2026). Keep these configurable so
+# a deployment can switch models without editing source code.
+TEXT_MODEL = os.getenv("GROQ_TEXT_MODEL", "openai/gpt-oss-120b")
 
-# All known Groq vision model name variants — tried in order until one works
+# Qwen 3.8 27B is Groq's current multimodal preview model. Older Llama vision
+# IDs were retired and caused every handwritten/image submission to fail.
 VISION_MODELS_TO_TRY = [
-    "meta-llama/llama-4-scout-17b-16e-instruct",
-    "meta-llama/llama-4-maverick-17b-128e-instruct",
-    "llama-4-scout-17b-16e-instruct",
-    "llama-4-maverick-17b-128e-instruct",
-    "llama-3.2-90b-vision-preview",
-    "llama-3.2-11b-vision-preview",
+    os.getenv("GROQ_VISION_MODEL", "qwen/qwen3.8-27b"),
 ]
 VISION_MODEL = None  # Will be auto-detected on first use
 _vision_model_cache = None

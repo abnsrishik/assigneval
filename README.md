@@ -6,24 +6,27 @@
 ## HOW TO RUN (Read this carefully — 3 steps only)
 
 ### Step 1 — Install Python packages (do this ONCE)
-Open PowerShell or Command Prompt inside the `backend` folder and run:
+Open PowerShell or Command Prompt inside the project folder and run:
 ```
-pip install flask flask-cors groq PyMuPDF openpyxl
+pip install -r backend/requirements.txt
 ```
 
 ### Step 2 — Paste your Groq API key
-Open `backend/evaluator.py` in any text editor.
-Find line 14 and paste your key:
-```python
-GROQ_API_KEY = "gsk_your_key_here"
+Set the key in your terminal before starting the server:
+```bash
+export GROQ_API_KEY="gsk_your_key_here"
 ```
-Get free key from: https://console.groq.com (just Google login, no card)
+Get a key from: https://console.groq.com
 
 ### Step 3 — Run the server
 Inside the `backend` folder, run:
 ```
 python app.py
 ```
+
+The app uses Groq `openai/gpt-oss-120b` for text evaluation and
+`qwen/qwen3.8-27b` for image/handwriting OCR. You can override them with
+`GROQ_TEXT_MODEL` and `GROQ_VISION_MODEL` if Groq changes availability.
 
 ### Step 4 — Open in browser
 Go to: http://localhost:5000

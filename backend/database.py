@@ -3,7 +3,7 @@ database.py — AssignEval database schema
 Tables: institutions, users, assignments, submissions, rubric_templates
 """
 import sqlite3, os
-DB_PATH = os.path.join(os.path.dirname(__file__), "evaluator.db")
+DB_PATH = os.environ.get("ASSIGNEVAL_DB_PATH", os.path.join(os.path.dirname(__file__), "evaluator.db"))
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)
