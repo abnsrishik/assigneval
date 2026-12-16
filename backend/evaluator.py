@@ -6,8 +6,10 @@ KEY FIX: Photo-based PDFs (camera photos of paper) have images but NO text.
 The fix is to ALWAYS try OCR first when text is short, regardless of stype.
 """
 import json, os, re, base64, fitz
+from dotenv import load_dotenv
 from groq import Groq
 
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 
 # Configure GROQ_API_KEY in the environment; never commit API keys.
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")

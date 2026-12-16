@@ -6,3 +6,4 @@ openpyxl
 bcrypt
 PyJWT
 gunicorn
+python-dotenv

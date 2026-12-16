@@ -2,6 +2,10 @@ from flask import Flask, request, jsonify, send_file, send_from_directory, g
 from flask_cors import CORS
 import os, uuid, json, shutil
 from datetime import datetime
+from dotenv import load_dotenv
+
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+
 from database import init_db, get_db
 from evaluator import evaluate_submission
 from excel_generator import generate_excel

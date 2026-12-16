@@ -12,11 +12,14 @@ pip install -r backend/requirements.txt
 ```
 
 ### Step 2 — Paste your Groq API key
-Set the key in your terminal before starting the server:
+Create `backend/.env` and put your keys there:
 ```bash
-export GROQ_API_KEY="gsk_your_key_here"
+GROQ_API_KEY=gsk_your_new_key_here
+JWT_SECRET=replace_with_a_long_random_secret
 ```
 Get a key from: https://console.groq.com
+
+The `.env` file is ignored by Git and is loaded automatically when the server starts.
 
 ### Step 3 — Run the server
 Inside the `backend` folder, run:

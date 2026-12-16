@@ -1,10 +1,13 @@
 import os
+from dotenv import load_dotenv
 
 """
 Run this script ONCE to see which models are available on your Groq account.
 Usage: python check_models.py
 """
 from groq import Groq
+
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
