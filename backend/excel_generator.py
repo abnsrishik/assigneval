@@ -37,34 +37,29 @@ def generate_excel(assignment, submissions):
     ws = wb.active
     ws.title = "Results"
     
-    # Define a clean, minimal palette with soft status tints.
-    SLATE       = "243447"
-    TEAL        = "2F6F73"
-    WHITE       = "FFFFFF"
-    LIGHT_BG    = "F7F9FC"
-    GREEN_BG    = "E8F3F1"
-    RED_BG      = "FDECEC"
-    YELLOW_BG   = "FFF4DB"
-    MUTED       = "6B7280"
-    TEXT        = "374151"
-    GREEN       = "2F855A"
-    AMBER       = "B7791F"
-    RED         = "C05656"
-    REVIEW_BG   = "FFF1E6"
-    REVIEW_TEXT = "A4512C"
+    # Define color palette
+    NAVY      = "0D1B2A"
+    BLUE      = "1565C0"
+    ORANGE    = "FF6B35"
+    WHITE     = "FFFFFF"
+    LIGHT_BG  = "F0F4F8"
+    GREEN_BG  = "E8F5E9"
+    RED_BG    = "FFEBEE"
+    YELLOW_BG = "FFFDE7"
+    GRAY      = "90A4AE"
 
     # ── Header Section ────────────────────────────────────────────────────────
     ws.merge_cells("A1:I1")
     ws["A1"] = "ASSIGNMENT EVALUATOR — RESULTS"
     ws["A1"].font = Font(name="Calibri", size=18, bold=True, color=WHITE)
-    ws["A1"].fill = PatternFill("solid", fgColor=SLATE)
+    ws["A1"].fill = PatternFill("solid", fgColor=NAVY)
     ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
     ws.row_dimensions[1].height = 40
 
     ws.merge_cells("A2:I2")
     ws["A2"] = f"SRM Institute of Science and Technology, Ramapuram"
-    ws["A2"].font = Font(name="Calibri", size=11, color=MUTED)
-    ws["A2"].fill = PatternFill("solid", fgColor=SLATE)
+    ws["A2"].font = Font(name="Calibri", size=11, color=GRAY)
+    ws["A2"].fill = PatternFill("solid", fgColor=NAVY)
     ws["A2"].alignment = Alignment(horizontal="center")
     ws.row_dimensions[2].height = 22
 
@@ -81,9 +76,9 @@ def generate_excel(assignment, submissions):
     for i, (label, value) in enumerate(details):
         row = 4 + i
         ws[f"A{row}"] = label
-        ws[f"A{row}"].font = Font(name="Calibri", size=11, bold=True, color=SLATE)
+        ws[f"A{row}"].font = Font(name="Calibri", size=11, bold=True, color=NAVY)
         ws[f"B{row}"] = value
-        ws[f"B{row}"].font = Font(name="Calibri", size=11, color=TEXT)
+        ws[f"B{row}"].font = Font(name="Calibri", size=11, color="333333")
         ws.merge_cells(f"B{row}:E{row}")
 
     # ── Statistics ────────────────────────────────────────────────────────────
@@ -103,14 +98,14 @@ def generate_excel(assignment, submissions):
 
         ws["G4"] = "STATISTICS"
         ws["G4"].font = Font(name="Calibri", size=11, bold=True, color=WHITE)
-        ws["G4"].fill = PatternFill("solid", fgColor=TEAL)
+        ws["G4"].fill = PatternFill("solid", fgColor=BLUE)
         ws["G4"].alignment = Alignment(horizontal="center")
         ws.merge_cells("G4:I4")
 
         for i, (label, value) in enumerate(stats):
             row = 5 + i
             ws[f"G{row}"] = label
-            ws[f"G{row}"].font = Font(name="Calibri", size=10, bold=True, color=SLATE)
+            ws[f"G{row}"].font = Font(name="Calibri", size=10, bold=True, color=NAVY)
             ws[f"H{row}"] = value
             ws[f"H{row}"].font = Font(name="Calibri", size=10)
             ws[f"H{row}"].fill = PatternFill("solid", fgColor=LIGHT_BG)
@@ -125,7 +120,7 @@ def generate_excel(assignment, submissions):
     for col, (header, width) in enumerate(zip(headers, col_widths), 1):
         cell = ws.cell(row=header_row, column=col, value=header)
         cell.font = Font(name="Calibri", size=11, bold=True, color=WHITE)
-        cell.fill = PatternFill("solid", fgColor=TEAL)
+        cell.fill = PatternFill("solid", fgColor=BLUE)
         cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
         cell.border = make_border()
         ws.column_dimensions[get_column_letter(col)].width = width
@@ -143,15 +138,15 @@ def generate_excel(assignment, submissions):
         # Color-code rows by grade
         if pct >= 75:
             row_fill = PatternFill("solid", fgColor=GREEN_BG)
-            grade_fill = PatternFill("solid", fgColor=GREEN)
+            grade_fill = PatternFill("solid", fgColor="2E7D32")
             grade_color = WHITE
         elif pct >= 40:
             row_fill = PatternFill("solid", fgColor=YELLOW_BG)
-            grade_fill = PatternFill("solid", fgColor=AMBER)
+            grade_fill = PatternFill("solid", fgColor="F57F17")
             grade_color = WHITE
         else:
             row_fill = PatternFill("solid", fgColor=RED_BG)
-            grade_fill = PatternFill("solid", fgColor=RED)
+            grade_fill = PatternFill("solid", fgColor="C62828")
             grade_color = WHITE
 
         ai_marks    = sub.get("ai_marks") or sub.get("marks_obtained") or 0
@@ -194,11 +189,11 @@ def generate_excel(assignment, submissions):
             if col == 12:
                 cell.alignment = Alignment(horizontal="center", vertical="center")
                 if needs_review:
-                    cell.fill = PatternFill("solid", fgColor=REVIEW_BG)
-                    cell.font = Font(name="Calibri", size=10, color=REVIEW_TEXT)
+                    cell.fill = PatternFill("solid", fgColor="FFE0B2")
+                    cell.font = Font(name="Calibri", size=10, color="E65100")
                 else:
                     cell.fill = PatternFill("solid", fgColor=GREEN_BG)
-                    cell.font = Font(name="Calibri", size=10, color=GREEN)
+                    cell.font = Font(name="Calibri", size=10, color="2E7D32")
 
         ws.row_dimensions[row].height = 45
 
@@ -211,12 +206,12 @@ def generate_excel(assignment, submissions):
         ws2 = wb.create_sheet("⚠ Needs Review")
         ws2["A1"] = "SUBMISSIONS FLAGGED FOR MANUAL REVIEW"
         ws2["A1"].font = Font(name="Calibri", size=14, bold=True, color=WHITE)
-        ws2["A1"].fill = PatternFill("solid", fgColor=SLATE)
+        ws2["A1"].fill = PatternFill("solid", fgColor="C62828")
         ws2.merge_cells("A1:F1")
         ws2.row_dimensions[1].height = 35
 
         ws2["A2"] = "These submissions could not be fully evaluated automatically. Please review manually."
-        ws2["A2"].font = Font(name="Calibri", size=10, italic=True, color=MUTED)
+        ws2["A2"].font = Font(name="Calibri", size=10, italic=True, color="555555")
         ws2.merge_cells("A2:F2")
 
         r2_headers = ["Roll Number", "Student Name", "Type", "Marks (AI)", "Feedback", "Submitted At"]
@@ -224,7 +219,7 @@ def generate_excel(assignment, submissions):
         for col, (h, w) in enumerate(zip(r2_headers, r2_widths), 1):
             c = ws2.cell(row=4, column=col, value=h)
             c.font = Font(name="Calibri", size=11, bold=True, color=WHITE)
-            c.fill = PatternFill("solid", fgColor=TEAL)
+            c.fill = PatternFill("solid", fgColor="C62828")
             c.alignment = Alignment(horizontal="center")
             ws2.column_dimensions[get_column_letter(col)].width = w
 
@@ -240,7 +235,7 @@ def generate_excel(assignment, submissions):
             for col, val in enumerate(data, 1):
                 c = ws2.cell(row=4+i, column=col, value=val)
                 c.font = Font(name="Calibri", size=10)
-                c.fill = PatternFill("solid", fgColor=REVIEW_BG)
+                c.fill = PatternFill("solid", fgColor="FFF3E0")
                 c.border = make_border()
                 c.alignment = Alignment(vertical="center", wrap_text=(col == 5))
             ws2.row_dimensions[4+i].height = 50
@@ -257,7 +252,7 @@ def generate_excel(assignment, submissions):
     return filepath
 
 
-def make_border(color="D9E1EA"):
+def make_border(color="CCCCCC"):
     """Helper: Create a thin border for table cells"""
     side = Side(style="thin", color=color)
     return Border(left=side, right=side, top=side, bottom=side)
