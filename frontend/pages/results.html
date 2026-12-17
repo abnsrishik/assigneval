@@ -304,18 +304,68 @@ let assignData = {};
 let currentFilter = "all";
 let currentSubId = null;
 
+function authHeaders() {
+  return {
+    "Authorization": "Bearer " + (localStorage.getItem("ae_token") || "")
+  };
+}
+
+function logout() {
+  localStorage.removeItem("ae_token");
+  localStorage.removeItem("ae_role");
+  localStorage.removeItem("ae_user");
+  localStorage.removeItem("teacher_name");
+  window.location.href = "/pages/login.html";
+}
+
+async function authenticatedFetch(url, options = {}) {
+  const res = await fetch(url, {
+    ...options,
+    headers: { ...authHeaders(), ...(options.headers || {}) }
+  });
+  if (res.status === 401) {
+    logout();
+    throw new Error("Your session has expired. Please sign in again.");
+  }
+  return res;
+}
+
 // ── Init ──────────────────────────────────────────────────────────────────
 if (!ASSIGNMENT_ID) {
   document.getElementById("cardsWrap").innerHTML =
     `<div class="empty"><div class="empty-icon">❌</div>No assignment ID in URL.<br>Open this from the Teacher Dashboard.</div>`;
 } else {
-  loadData();
+  initResultsPage();
+}
+
+async function initResultsPage() {
+  const token = localStorage.getItem("ae_token");
+  const role = localStorage.getItem("ae_role");
+  if (!token || !(role === "teacher" || role === "admin")) {
+    logout();
+    return;
+  }
+
+  try {
+    const session = await fetch(`${API}/auth/me`, { headers: authHeaders() });
+    if (!session.ok) {
+      logout();
+      return;
+    }
+    await loadData();
+  } catch (e) {
+    document.getElementById("cardsWrap").innerHTML =
+      `<div class="empty"><div class="empty-icon">❌</div>Could not connect to the server.<br><small>Please try again.</small></div>`;
+  }
 }
 
 async function loadData() {
   try {
-    const res = await fetch(`${API}/teacher/results/${ASSIGNMENT_ID}`);
-    if (!res.ok) throw new Error("Not found");
+    const res = await authenticatedFetch(`${API}/teacher/results/${ASSIGNMENT_ID}`);
+    if (!res.ok) {
+      const error = await res.json().catch(() => ({}));
+      throw new Error(error.error || "Could not load results");
+    }
     const data = await res.json();
     assignData = data.assignment;
     allSubs = data.submissions;
@@ -442,7 +492,7 @@ function cardHTML(s) {
       <button class="cact cact-review" onclick="openModal('${s.submission_id}')">
         ${s.teacher_approved ? "📋 View & Edit" : "📝 Review & Approve"}
       </button>
-      <button class="cact cact-pdf" onclick="window.open('${API}/teacher/view-pdf/${s.submission_id}','_blank')">
+      <button class="cact cact-pdf" onclick="openProtectedFile('${API}/teacher/view-pdf/${s.submission_id}')">
         📄 PDF
       </button>
     </div>
@@ -457,7 +507,7 @@ async function openModal(subId) {
     `<div class="spinner-wrap"><div class="spinner"></div></div>`;
 
   try {
-    const res = await fetch(`${API}/teacher/submission/${subId}`);
+    const res = await authenticatedFetch(`${API}/teacher/submission/${subId}`);
     const s   = await res.json();
     renderModal(s);
   } catch(e) {
@@ -529,7 +579,7 @@ function renderModal(s) {
 
     <!-- PDF Link -->
     <div class="pdf-link-row">
-      📎 <a href="${API}/teacher/view-pdf/${s.submission_id}" target="_blank">
+      📎 <a href="#" onclick="openProtectedFile('${API}/teacher/view-pdf/${s.submission_id}'); return false;">
         Open student's submitted PDF in new tab →
       </a>
     </div>
@@ -623,7 +673,7 @@ async function submitReview(action) {
   }
 
   try {
-    const res = await fetch(`${API}/teacher/review/${currentSubId}`, {
+    const res = await authenticatedFetch(`${API}/teacher/review/${currentSubId}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
@@ -647,7 +697,34 @@ function closeModal() {
 
 // ── Excel ─────────────────────────────────────────────────────────────────
 function downloadExcel() {
-  window.open(`${API}/teacher/download-excel/${ASSIGNMENT_ID}`, "_blank");
+  authenticatedFetch(`${API}/teacher/download-excel/${ASSIGNMENT_ID}`)
+    .then(res => {
+      if (!res.ok) throw new Error("Could not export results");
+      return res.blob();
+    })
+    .then(blob => {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Results_${ASSIGNMENT_ID}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    })
+    .catch(e => showToast(e.message, "error"));
+}
+
+async function openProtectedFile(url) {
+  try {
+    const res = await authenticatedFetch(url);
+    if (!res.ok) throw new Error("Could not open the submitted file");
+    const blobUrl = URL.createObjectURL(await res.blob());
+    window.open(blobUrl, "_blank");
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+  } catch (e) {
+    showToast(e.message, "error");
+  }
 }
 
 // ── Grade helpers ─────────────────────────────────────────────────────────

@@ -471,29 +471,57 @@ function authHeaders() {
     "Authorization": "Bearer " + (localStorage.getItem("ae_token") || "")
   };
 }
+
+async function authenticatedFetch(url, options = {}) {
+  const res = await fetch(url, {
+    ...options,
+    headers: { ...authHeaders(), ...(options.headers || {}) }
+  });
+
+  if (res.status === 401) {
+    logout();
+    throw new Error("Your session has expired. Please sign in again.");
+  }
+  return res;
+}
+
 function getUser() {
   try { return JSON.parse(localStorage.getItem("ae_user") || "{}"); }
   catch { return {}; }
 }
 
 // ── On load — check auth ──────────────────────────────────────────────────────
-window.onload = () => {
+window.onload = async () => {
   const token = localStorage.getItem("ae_token");
   const role  = localStorage.getItem("ae_role");
 
-  // If logged in via new auth, use that
-  if (token && (role === "teacher" || role === "admin")) {
-    const user = getUser();
-    enterDashboard(user.full_name || user.username || localStorage.getItem("teacher_name") || "Teacher");
+  if (!token || !(role === "teacher" || role === "admin")) {
+    window.location.href = "/pages/login.html";
     return;
   }
 
-  // No valid token — redirect to login
-  window.location.href = "/pages/login.html";
+  // Presence in localStorage is not enough: the token may be expired or signed
+  // with an old JWT_SECRET. Validate it before loading any protected data.
+  try {
+    const res = await fetch(`${API}/auth/me`, { headers: authHeaders() });
+    if (!res.ok) {
+      logout();
+      return;
+    }
+    const user = await res.json();
+    localStorage.setItem("ae_user", JSON.stringify(user));
+    localStorage.setItem("teacher_name", user.full_name || user.username || "Teacher");
+    enterDashboard(user.full_name || user.username || "Teacher");
+  } catch (e) {
+    console.error("Session validation failed:", e);
+    alert("Cannot connect to the server. Please try again.");
+    return;
+  }
 
-  // Show login screen (legacy name login still works)
+  // Set the default deadline for the legacy create screen.
   const d = new Date(); d.setDate(d.getDate() + 7);
-  document.getElementById("aDeadline").value = d.toISOString().slice(0,16);
+  const deadline = document.getElementById("aDeadline");
+  if (deadline && !deadline.value) deadline.value = d.toISOString().slice(0,16);
 };
 
 // ── Login (legacy name-based — still supported) ───────────────────────────────
@@ -594,7 +622,7 @@ async function generateRubric() {
   btn.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2px;"></span> Generating Rubric...';
 
   try {
-    const res = await fetch(`${API}/teacher/generate-rubric`, {
+    const res = await authenticatedFetch(`${API}/teacher/generate-rubric`, {
       method: "POST",
       headers: authHeaders(),
       body: JSON.stringify({
@@ -731,7 +759,7 @@ async function createAssignment() {
   btn.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2px;"></span> Creating...';
 
   try {
-    const res = await fetch(`${API}/teacher/create-assignment`, {
+    const res = await authenticatedFetch(`${API}/teacher/create-assignment`, {
       method: "POST",
       headers: authHeaders(),
       body: JSON.stringify({
@@ -776,7 +804,7 @@ async function loadAssignments() {
   const tbody = document.getElementById("assignmentsTable");
   tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:#90A4AE;"><div style="font-size:28px;margin-bottom:8px;">⏳</div>Loading...</td></tr>`;
   try {
-    const res  = await fetch(`${API}/teacher/assignments/${encodeURIComponent(teacherName)}`);
+    const res  = await authenticatedFetch(`${API}/teacher/assignments/${encodeURIComponent(teacherName)}`);
     if (!res.ok) throw new Error(`Server ${res.status}`);
     const data = await res.json();
     allAssignments = data;
