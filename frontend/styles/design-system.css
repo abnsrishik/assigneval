@@ -18,6 +18,10 @@
   --soft-teal: #E8F3F1;
   --soft-amber: #FFF4DB;
   --soft-rose: #FDECEC;
+  --page-bg: #F6F8FB;
+  --surface: #FFFFFF;
+  --surface-muted: #FBFCFE;
+  --text-strong: #102A43;
   --shadow-sm: 0 1px 2px rgba(16, 42, 67, 0.05);
   --shadow-md: 0 10px 30px rgba(16, 42, 67, 0.09);
   --radius-sm: 8px;
@@ -30,6 +34,171 @@ html { scroll-behavior: smooth; }
 body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+html[data-theme="light"] body {
+  background: var(--page-bg) !important;
+  color: var(--text) !important;
+}
+
+html[data-theme="dark"] {
+  --page-bg: #0B1F33;
+  --surface: #122B40;
+  --surface-muted: #10263A;
+  --text: #E6EEF5;
+  --text-strong: #F7FAFC;
+  --muted: #A9BBC9;
+  --line: #2B465B;
+  --off: #10263A;
+  --soft-teal: #173D40;
+  --soft-amber: #4A381D;
+  --soft-rose: #482A31;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme="dark"] body {
+  background: var(--page-bg) !important;
+  color: var(--text) !important;
+}
+
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .sub-card,
+html[data-theme="dark"] .result-card,
+html[data-theme="dark"] .lookup-card,
+html[data-theme="dark"] .form-card,
+html[data-theme="dark"] .assignment-card,
+html[data-theme="dark"] .login-card,
+html[data-theme="dark"] .modal {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] header {
+  background: #0D2439 !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme="dark"] .topbar-title,
+html[data-theme="dark"] .panel-title,
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .card-title,
+html[data-theme="dark"] .lookup-card h2,
+html[data-theme="dark"] .form-card-title,
+html[data-theme="dark"] .result-header h3,
+html[data-theme="dark"] .bk-q,
+html[data-theme="dark"] .student-name,
+html[data-theme="dark"] .assign-left h1 {
+  color: var(--text-strong) !important;
+}
+
+html[data-theme="dark"] input[type=text],
+html[data-theme="dark"] input[type=email],
+html[data-theme="dark"] input[type=tel],
+html[data-theme="dark"] input[type=number],
+html[data-theme="dark"] input[type=datetime-local],
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .marks-input,
+html[data-theme="dark"] .feedback-input,
+html[data-theme="dark"] .fgroup input,
+html[data-theme="dark"] .search-input {
+  background: #0D2439 !important;
+  color: #F7FAFC !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme="dark"] .feedback-box,
+html[data-theme="dark"] .meta-row,
+html[data-theme="dark"] .approved-display,
+html[data-theme="dark"] .cact-pdf,
+html[data-theme="dark"] .rbtn-cancel {
+  background: var(--surface-muted) !important;
+  color: var(--text) !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme="dark"] .breakdown-table td,
+html[data-theme="dark"] .bk-row,
+html[data-theme="dark"] .section-wrap,
+html[data-theme="dark"] .score-hero {
+  border-color: var(--line) !important;
+}
+
+/* Explicit light-mode overrides for the original dark landing/login layouts. */
+html[data-theme="light"] .hero-sub,
+html[data-theme="light"] .hero-label,
+html[data-theme="light"] .stat-label,
+html[data-theme="light"] .left .hero-sub,
+html[data-theme="light"] .left .stat-label {
+  color: #526477 !important;
+}
+
+html[data-theme="light"] nav {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-bottom-color: var(--line) !important;
+}
+
+html[data-theme="light"] nav .logo,
+html[data-theme="light"] nav .nav-btn.outline,
+html[data-theme="light"] .hero h1,
+html[data-theme="light"] .hero .section-title,
+html[data-theme="light"] .left .brand-name,
+html[data-theme="light"] .left .hero-title,
+html[data-theme="light"] .left .feature,
+html[data-theme="light"] .left .stat-num {
+  color: var(--text-strong) !important;
+}
+
+html[data-theme="light"] .hero .cta-btn.secondary,
+html[data-theme="light"] .left .feature {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: var(--line) !important;
+}
+
+html[data-theme="light"] .mock-card,
+html[data-theme="light"] .left {
+  background: #EAF4F3 !important;
+  border-color: #C8E0DE !important;
+}
+
+html[data-theme="light"] .mock-body,
+html[data-theme="light"] .mock-row {
+  color: var(--text) !important;
+  border-color: #D4E6E5 !important;
+}
+
+html[data-theme="light"] .mock-name { color: #526477 !important; }
+
+html[data-theme="light"] .right {
+  background: #F6F8FB !important;
+}
+
+/* Floating toggle is always visible and does not depend on browser theme. */
+.theme-toggle {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1000;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface) !important;
+  color: var(--text-strong) !important;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.theme-toggle:hover {
+  border-color: var(--blue-lt);
+  transform: translateY(-2px);
 }
 
 button, input, select, textarea { font: inherit; }
