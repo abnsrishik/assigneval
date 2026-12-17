@@ -1,0 +1,146 @@
+/* AssignEval UI system
+   Calm teal = trust and focus. Amber = attention and action. Rose/green are
+   reserved for semantic states so color carries meaning without decoration. */
+:root {
+  --navy: #102A43;
+  --navy2: #183B56;
+  --blue: #2F6F73;
+  --blue-lt: #438C8E;
+  --orange: #D99532;
+  --white: #FFFFFF;
+  --off: #F6F8FB;
+  --muted: #667085;
+  --text: #243447;
+  --green: #2F855A;
+  --red: #C05656;
+  --amber: #B7791F;
+  --line: #DCE4EC;
+  --soft-teal: #E8F3F1;
+  --soft-amber: #FFF4DB;
+  --soft-rose: #FDECEC;
+  --shadow-sm: 0 1px 2px rgba(16, 42, 67, 0.05);
+  --shadow-md: 0 10px 30px rgba(16, 42, 67, 0.09);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, select, textarea { font: inherit; }
+
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid rgba(67, 140, 142, 0.35);
+  outline-offset: 2px;
+}
+
+:where(button, .nav-btn, .cta-btn, .submit-btn, .login-btn, .lookup-btn,
+  .view-btn, .hbtn, .filter-btn, .cact, .rbtn, .gen-btn, .upload-btn) {
+  transition: background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+/* Consistent application surfaces */
+.panel, .card, .sub-card, .result-card, .lookup-card, .form-card,
+.assignment-card, .login-card {
+  border-color: var(--line) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+.panel:hover, .card:hover, .sub-card:hover, .assignment-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Remove visual noise from repeatedly stacked dashboard sections. */
+.content, .container, .page, .wrap { max-width: 1440px; }
+
+/* Semantic statuses remain readable without relying on color alone. */
+.badge-review, .pending-notice, .review-section { border-left: 4px solid var(--amber) !important; }
+.badge-approved, .source-teacher, .success-box { border-left: 4px solid var(--green) !important; }
+.type-banner, .type-notice { border-left: 4px solid currentColor; }
+
+/* Modern, quieter controls. */
+input[type=text], input[type=number], input[type=datetime-local], select,
+textarea, .marks-input, .feedback-input, .fgroup input, .search-input {
+  border-color: var(--line) !important;
+  background: #FBFCFE !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+input:focus, select:focus, textarea:focus, .marks-input:focus,
+.feedback-input:focus, .fgroup input:focus, .search-input:focus {
+  border-color: var(--blue-lt) !important;
+  box-shadow: 0 0 0 3px rgba(67, 140, 142, 0.12);
+  background: var(--white) !important;
+}
+
+/* Primary actions use teal. Amber is reserved for attention, not every CTA. */
+.login-btn, .lookup-btn, .submit-btn, .view-btn, .cact-review,
+.rbtn-override, .topbar .hbtn-green {
+  background: var(--blue) !important;
+}
+
+.login-btn:hover, .lookup-btn:hover, .submit-btn:hover:not(:disabled),
+.view-btn:hover, .cact-review:hover, .rbtn-override:hover {
+  background: var(--blue-lt) !important;
+  box-shadow: 0 6px 16px rgba(47, 111, 115, 0.2);
+}
+
+.sidebar, .topbar, header, .result-header, .modal-header, .login-header {
+  background: var(--navy) !important;
+}
+
+.sidebar { border-right-color: rgba(255, 255, 255, 0.1) !important; }
+.nav-item:hover, .nav-item.active { background: rgba(67, 140, 142, 0.18) !important; }
+.nav-item.active, .change-teacher { color: #9ED3D0 !important; }
+
+.rubric-builder {
+  background: linear-gradient(135deg, #EFF8F7 0%, #F8FAFC 100%) !important;
+  border-color: #B7D8D5 !important;
+}
+
+.rubric-builder-title, .rubric-builder-sub { color: var(--blue) !important; }
+.gen-btn { background: var(--blue) !important; }
+.gen-btn:hover:not(:disabled) { box-shadow: 0 6px 16px rgba(47, 111, 115, 0.24); }
+
+.stat-card, .stat, .astat { border-color: var(--line); }
+.score-grade, .score-pct, .score-source, .marks-cell { letter-spacing: -0.01em; }
+
+/* Tables and dense result views get a stronger reading rhythm. */
+.breakdown-table th { background: var(--navy) !important; }
+.breakdown-table td { border-bottom-color: #EDF1F5 !important; }
+.breakdown-table tr:hover td { background: #F8FBFB !important; }
+.feedback-box { background: #FBFCFE !important; border-color: var(--line) !important; }
+.bk-row { border-bottom-color: #EDF1F5 !important; }
+
+/* Mobile: keep the task visible and avoid horizontal dashboard overflow. */
+@media (max-width: 820px) {
+  .sidebar { position: static; width: 100%; height: auto; }
+  .sidebar-nav { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; }
+  .nav-item { white-space: nowrap; margin-bottom: 0; }
+  .teacher-info { display: none; }
+  .main { margin-left: 0; }
+  .content, .container, .page, .wrap { padding-left: 16px !important; padding-right: 16px !important; }
+  .topbar { padding-left: 16px !important; padding-right: 16px !important; }
+  .form-grid, .field-row, .form-row { grid-template-columns: 1fr !important; }
+  .assign-banner, .score-hero { flex-direction: column; align-items: flex-start !important; }
+  .assign-stats, .stats-row { width: 100%; grid-template-columns: repeat(2, 1fr) !important; }
+  .toolbar { align-items: stretch !important; }
+  .search-input { width: 100% !important; margin-left: 0 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
