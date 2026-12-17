@@ -327,7 +327,7 @@ def generate_rubric():
     max_marks = int(data.get("max_marks",25))
     sub_types = data.get("submission_types",["theory","code"])
     if not questions: return jsonify({"error":"Please paste assignment questions"}), 400
-    from evaluator import _get_client, TEXT_MODEL
+    from evaluator import _get_client, TEXT_MODEL, validate_rubric_payload
     try:
         client    = _get_client()
         type_note = "Students may submit handwritten theory AND code answers." if ("code" in sub_types and "theory" in sub_types) else ("Code-based answers." if "code" in sub_types else "Handwritten theory answers.")
@@ -338,16 +338,25 @@ ASSIGNMENT QUESTIONS:\n{questions}
 Generate a rubric that:
 1. Distributes {max_marks} marks proportionally by difficulty
 2. Breaks each question into specific sub-criteria
-3. For code: marks for syntax, logic, output, explanation
-4. For theory: marks for definition, completeness, examples, comparison
-5. Enables partial marks. 6. Follows Bloom's Taxonomy
+3. Uses only criteria relevant to each question. For code, consider syntax, logic, output,
+   testing, efficiency, and explanation only where applicable. For theory, consider
+   accuracy, reasoning, evidence, examples, comparison, or completeness only where applicable.
+4. Enables partial marks with clear 0%, 25%, 50%, 75%, and 100% performance descriptions
+5. Assigns exactly one Bloom level from Remember, Understand, Apply, Analyse, Evaluate, Create
+6. Ensures criterion marks equal each question total and question totals equal {max_marks}
 Respond in JSON only:
-{{"questions":[{{"number":"Q1","title":"<topic>","total_marks":<int>,"type":"theory|code|mixed","bloom_level":"Remember|Understand|Apply|Analyse","criteria":[{{"name":"<criterion>","marks":<int>,"description":"<what to show>","partial_marks":"<what earns 50%>"}}]}}],"rubric_text":"<full rubric text>","evaluation_notes":"<AI evaluator instructions>"}}"""
+{{"questions":[{{"number":"Q1","title":"<topic>","total_marks":<int>,"type":"theory|code|mixed","bloom_level":"Remember|Understand|Apply|Analyse|Evaluate|Create","criteria":[{{"name":"<criterion>","marks":<int>,"description":"<what to show>","partial_marks":"<0%, 25%, 50%, 75%, and 100% performance descriptions>"}}]}}],"rubric_text":"<full rubric text>","evaluation_notes":"<AI evaluator instructions>"}}"""
         resp = client.chat.completions.create(model=TEXT_MODEL,temperature=0.2,max_tokens=3000,
             response_format={"type":"json_object"},
             messages=[{"role":"system","content":"Expert university professor. JSON only."},{"role":"user","content":prompt}])
         raw    = resp.choices[0].message.content.strip().replace("```json","").replace("```","").strip()
         result = json.loads(raw)
+        rubric_errors = validate_rubric_payload(result, max_marks)
+        if rubric_errors:
+            return jsonify({
+                "error": "Generated rubric failed validation. Please regenerate or adjust the questions.",
+                "details": rubric_errors
+            }), 422
         rubric_text = result.get("rubric_text","")
         eval_notes  = result.get("evaluation_notes","")
         if eval_notes: rubric_text += f"\n\nEVALUATION NOTES FOR AI:\n{eval_notes}"
